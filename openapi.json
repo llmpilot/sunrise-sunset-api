@@ -1,0 +1,1089 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sunrise-Sunset.net Public API",
+    "version": "1.0",
+    "summary": "Global solar, lunar, twilight, shadow, alignment, and curated viewpoint API covering 32,500+ cities and landmarks.",
+    "description": "Fast, edge-hosted astronomical API powering Sunrise-Sunset.net. Supports direct city/landmark lookup without external geocoding, golden & blue hours, twilight phases, solar azimuth & shadows, sun alignment discovery, moonrise/moonset & astrophotography dark-sky windows, and curated sunrise/sunset viewpoints. Also available as a remote MCP server at https://api.sunrise-sunset.net/mcp.",
+    "contact": {
+      "name": "Sunrise-Sunset.net",
+      "url": "https://www.sunrise-sunset.net/api"
+    },
+    "license": {
+      "name": "Free Fair-Use API (Attribution Required)",
+      "url": "https://www.sunrise-sunset.net/api#attribution"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.sunrise-sunset.net",
+      "description": "Cloudflare Global Edge"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyHeader": []
+    },
+    {
+      "BearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Personal key (ss_live_...) generated at https://www.sunrise-sunset.net/api"
+      },
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authorization: Bearer ss_live_..."
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Structured API error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "docs": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "docs"
+                  ]
+                }
+              },
+              "required": [
+                "ok",
+                "error"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Service status"
+          }
+        }
+      }
+    },
+    "/v1/keys": {
+      "post": {
+        "summary": "Create a free personal API key (Cloudflare Turnstile protected)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "turnstileToken"
+                ],
+                "properties": {
+                  "turnstileToken": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "API key issued (plaintext shown once)"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/keys/me": {
+      "get": {
+        "summary": "Inspect your API key quota and remaining calls today (0 quota cost)",
+        "responses": {
+          "200": {
+            "description": "Key status and daily usage"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/keys/revoke": {
+      "post": {
+        "summary": "Immediately revoke the authenticated API key",
+        "responses": {
+          "200": {
+            "description": "Key revoked"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sun": {
+      "get": {
+        "summary": "Daily sunrise, sunset, golden/blue hour, twilight, azimuth & live solar phase",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "germany/berlin"
+            },
+            "description": "Catalog ID (country/city or places/slug)."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Berlin"
+            },
+            "description": "City or landmark search query (auto-selects top match)."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "example": 52.52
+            },
+            "description": "Latitude in decimal degrees."
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "example": 13.405
+            },
+            "description": "Longitude in decimal degrees."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Europe/Berlin"
+            },
+            "description": "Optional IANA timezone override."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iso",
+                "unix",
+                "24h",
+                "12h"
+              ],
+              "default": "iso"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-06-21"
+            },
+            "description": "YYYY-MM-DD, today, tomorrow, or yesterday."
+          },
+          {
+            "name": "elevation",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9000,
+              "default": 0
+            },
+            "description": "Height above visible horizon in meters."
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "moon,viewpoints,nearby"
+            },
+            "description": "Comma-separated extras: moon, viewpoints, nearby."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Solar day payload"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sun/range": {
+      "get": {
+        "summary": "Multi-day solar calendar (up to 366 days or full month)",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "germany/berlin"
+            },
+            "description": "Catalog ID (country/city or places/slug)."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Berlin"
+            },
+            "description": "City or landmark search query (auto-selects top match)."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "example": 52.52
+            },
+            "description": "Latitude in decimal degrees."
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "example": 13.405
+            },
+            "description": "Longitude in decimal degrees."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Europe/Berlin"
+            },
+            "description": "Optional IANA timezone override."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iso",
+                "unix",
+                "24h",
+                "12h"
+              ],
+              "default": "iso"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-06-01"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-06-30"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-06"
+            },
+            "description": "Shortcut for full month (YYYY-MM)."
+          },
+          {
+            "name": "elevation",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of daily solar calculations"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sun/position": {
+      "get": {
+        "summary": "Instantaneous solar altitude, azimuth, compass direction & shadow ratio (or daily series)",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "germany/berlin"
+            },
+            "description": "Catalog ID (country/city or places/slug)."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Berlin"
+            },
+            "description": "City or landmark search query (auto-selects top match)."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "example": 52.52
+            },
+            "description": "Latitude in decimal degrees."
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "example": 13.405
+            },
+            "description": "Longitude in decimal degrees."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Europe/Berlin"
+            },
+            "description": "Optional IANA timezone override."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iso",
+                "unix",
+                "24h",
+                "12h"
+              ],
+              "default": "iso"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-06-21T10:00:00Z"
+            },
+            "description": "ISO-8601 timestamp, Unix seconds, or \"now\"."
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-06-21"
+            },
+            "description": "Return a full-day series for this date."
+          },
+          {
+            "name": "step",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                15,
+                30,
+                60
+              ],
+              "default": 60
+            },
+            "description": "Series step interval in minutes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Solar position or series"
+          }
+        }
+      }
+    },
+    "/v1/sun/year": {
+      "get": {
+        "summary": "Yearly solar almanac: extremes, DST shifts, polar/white nights & seasons (cost: 2 units)",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "germany/berlin"
+            },
+            "description": "Catalog ID (country/city or places/slug)."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Berlin"
+            },
+            "description": "City or landmark search query (auto-selects top match)."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "example": 52.52
+            },
+            "description": "Latitude in decimal degrees."
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "example": 13.405
+            },
+            "description": "Longitude in decimal degrees."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Europe/Berlin"
+            },
+            "description": "Optional IANA timezone override."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iso",
+                "unix",
+                "24h",
+                "12h"
+              ],
+              "default": "iso"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100,
+              "example": 2026
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Annual solar summary"
+          }
+        }
+      }
+    },
+    "/v1/sun/alignment": {
+      "get": {
+        "summary": "Sun alignment finder (Manhattanhenge / landmark alignment dates for a target azimuth; cost: 2 units)",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "germany/berlin"
+            },
+            "description": "Catalog ID (country/city or places/slug)."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Berlin"
+            },
+            "description": "City or landmark search query (auto-selects top match)."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "example": 52.52
+            },
+            "description": "Latitude in decimal degrees."
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "example": 13.405
+            },
+            "description": "Longitude in decimal degrees."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Europe/Berlin"
+            },
+            "description": "Optional IANA timezone override."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iso",
+                "unix",
+                "24h",
+                "12h"
+              ],
+              "default": "iso"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100,
+              "example": 2026
+            }
+          },
+          {
+            "name": "azimuth",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 359.9,
+              "example": 299.5
+            }
+          },
+          {
+            "name": "altitude",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -6,
+              "maximum": 89,
+              "default": 0
+            }
+          },
+          {
+            "name": "tolerance",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 5,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching dates and exact alignment times"
+          }
+        }
+      }
+    },
+    "/v1/moon": {
+      "get": {
+        "summary": "Moonrise, moonset, phase, illumination, next quarters & dark-sky astrophotography window",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "germany/berlin"
+            },
+            "description": "Catalog ID (country/city or places/slug)."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Berlin"
+            },
+            "description": "City or landmark search query (auto-selects top match)."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "example": 52.52
+            },
+            "description": "Latitude in decimal degrees."
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "example": 13.405
+            },
+            "description": "Longitude in decimal degrees."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Europe/Berlin"
+            },
+            "description": "Optional IANA timezone override."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iso",
+                "unix",
+                "24h",
+                "12h"
+              ],
+              "default": "iso"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "2026-06-21"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lunar & dark-sky payload"
+          }
+        }
+      }
+    },
+    "/v1/locations/search": {
+      "get": {
+        "summary": "Search 32,500+ cities and landmarks",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "Munich"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 10
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching locations"
+          }
+        }
+      }
+    },
+    "/v1/locations/{country}/{slug}": {
+      "get": {
+        "summary": "Detailed location metadata, coordinates, timezone, nearby cities & landmarks",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "germany"
+            }
+          },
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "berlin"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Location record"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/viewpoints": {
+      "get": {
+        "summary": "List all cities with curated sunrise & sunset photography viewpoints",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "germany"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Covered cities list"
+          }
+        }
+      }
+    },
+    "/v1/viewpoints/{country}/{slug}": {
+      "get": {
+        "summary": "Curated sunrise & sunset viewpoints for a city plus golden hour & compass azimuths",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "germany"
+            }
+          },
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "berlin"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "today"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iso",
+                "unix",
+                "24h",
+                "12h"
+              ],
+              "default": "iso"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Curated viewpoints + sun context"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/compare": {
+      "get": {
+        "summary": "Compare daylight, sunrise, sunset & simultaneous daylight window across 2–5 locations",
+        "parameters": [
+          {
+            "name": "locations",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "germany/berlin,japan/tokyo,united-states/new-york-city"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "example": "today"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "iso",
+                "unix",
+                "24h",
+                "12h"
+              ],
+              "default": "iso"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "de"
+              ],
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Side-by-side daylight comparison"
+          }
+        }
+      }
+    }
+  }
+}

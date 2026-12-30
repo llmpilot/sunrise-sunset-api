@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "sunrise-sunset": {
+      "url": "https://api.sunrise-sunset.net/mcp",
+      "headers": {
+        "Authorization": "Bearer ss_live_YOUR_API_KEY"
+      }
+    }
+  }
+}

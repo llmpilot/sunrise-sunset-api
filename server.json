@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "net.sunrise-sunset/mcp",
+  "title": "Sunrise-Sunset.net Solar, Lunar & Viewpoints MCP",
+  "description": "Sunrise, sunset, golden/blue hour, azimuth, shadows, moon, dark-sky & 220+ city viewpoints",
+  "version": "1.0.0",
+  "websiteUrl": "https://www.sunrise-sunset.net/api#mcp",
+  "repository": {
+    "url": "https://github.com/llmpilot/sunrise-sunset-api",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.sunrise-sunset.net/mcp"
+    }
+  ]
+}

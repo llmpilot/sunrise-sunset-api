@@ -1,0 +1,119 @@
+{
+  "info": {
+    "name": "Sunrise-Sunset.net Public Solar, Lunar & Viewpoints API",
+    "description": "Public JSON API covering 32,539 cities & landmarks, golden & blue hours, twilight phases, azimuths & shadows, sun alignment finder, moon & dark-sky windows, and 222+ curated sunrise/sunset viewpoints. Generate a free personal API key at https://www.sunrise-sunset.net/api#key.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-API-Key", "type": "string" },
+      { "key": "value", "value": "{{API_KEY}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "https://api.sunrise-sunset.net" },
+    { "key": "API_KEY", "value": "ss_live_YOUR_API_KEY" }
+  ],
+  "item": [
+    {
+      "name": "Sun Times (City + Moon + Viewpoints)",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/sun?location=germany/berlin&include=moon,viewpoints,nearby&lang=en"
+      }
+    },
+    {
+      "name": "Sun Times (Search Query: Golden Gate Bridge)",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/sun?q=Golden%20Gate%20Bridge"
+      }
+    },
+    {
+      "name": "Sun Times (Coordinates with Auto Timezone)",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/sun?lat=35.6762&lon=139.6503&date=2026-06-21"
+      }
+    },
+    {
+      "name": "Monthly Sun Calendar (Range)",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/sun/range?location=germany/berlin&month=2026-06"
+      }
+    },
+    {
+      "name": "Solar Position & Shadow Ratio",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/sun/position?location=germany/berlin&at=2026-06-21T10:00:00Z"
+      }
+    },
+    {
+      "name": "Yearly Solar Almanac & Seasons",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/sun/year?location=germany/berlin&year=2026"
+      }
+    },
+    {
+      "name": "Sun Alignment Finder (Manhattanhenge)",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/sun/alignment?location=united-states/new-york-city&year=2026&azimuth=299&tolerance=1.0"
+      }
+    },
+    {
+      "name": "Moon Phase & Dark-Sky Window",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/moon?location=germany/berlin&date=2026-12-09&lang=en"
+      }
+    },
+    {
+      "name": "Search 32,539 Locations",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/locations/search?q=Munich&limit=10"
+      }
+    },
+    {
+      "name": "Location Detail & Nearby Landmarks",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/locations/germany/berlin"
+      }
+    },
+    {
+      "name": "List Curated Viewpoint Cities",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/viewpoints?country=germany&lang=en"
+      }
+    },
+    {
+      "name": "Curated Sunrise & Sunset Viewpoints (Vienna)",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/viewpoints/austria/vienna?lang=en"
+      }
+    },
+    {
+      "name": "Compare 3 Cities Daylight",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/compare?locations=germany/berlin,japan/tokyo,united-states/new-york-city"
+      }
+    },
+    {
+      "name": "Check My Key Quota (0 cost)",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/v1/keys/me"
+      }
+    }
+  ]
+}
